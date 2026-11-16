@@ -1,0 +1,35 @@
+.container {
+    width: 300px;
+    height: 250px;
+    background: yellowgreen;
+    position: relative;
+    border-radius: 12px;
+}
+
+.top-centre {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.bottom-centre {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.middle-left {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+}
+
+.middle-right {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+}
