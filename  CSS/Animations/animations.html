@@ -1,67 +1,82 @@
-
 <!DOCTYPE html>
 <html>
 <head>
 <style>
 
 body {
+  margin: 0;
+  height: 100vh;
+  background:olive;
   display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(#000000, #152331)
+}
+
+h1 {
+  color: white;
+  font-size: 40px;
+  text-align: center;
+  z-index: 2;
 }
 
 div {
   width: 100px;
   height: 100px;
-  animation-duration: 4s;
-  animation-iteration-count: infinite;
+  position: absolute;
 }
 
 .div1 {
   background: linear-gradient(45deg, aquamarine, yellow);
-  animation-name: animation1;
-}
-
-@keyframes animation1 {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  animation: animation1 5s infinite alternate ease-in-out;
 }
 
 .div2 {
   background: linear-gradient(45deg, #800080, #dd2476);
-  animation-name: animation2;
-}
-
-@keyframes animation2 {
-  from { transform: translateY(0); }
-  to { transform: translateY(50px); }
+  animation: animation2 6s infinite alternate ease-in-out;
 }
 
 .div3 {
   background: linear-gradient(45deg, #24c6dc, #514a9d);
-  animation-name: animation3;
-}
-
-@keyframes animation3 {
-  from { transform: scale(1); }
-  to { transform: scale(1.3); }
+  animation: animation3 7s infinite alternate ease-in-out;
 }
 
 .div4 {
   background: linear-gradient(45deg, #11998e, #38ef7d);
-  animation-name: animation4;
+  animation: animation4 8s infinite alternate ease-in-out;
+}
+
+@keyframes animation1 {
+  0%   { top: 5%; left: 5%; transform: rotate(0deg); }
+  50%  { top: 70%; left: 40%; transform: rotate(180deg); }
+  100% { top: 10%; left: 80%; transform: rotate(360deg); }
+}
+
+@keyframes animation2 {
+  0%   { top: 10%; right: 5%; }
+  50%  { top: 65%; right: 40%; }
+  100% { top: 80%; right: 5%; }
+}
+
+@keyframes animation3 {
+  0%   { bottom: 5%; left: 10%; transform: scale(1); }
+  50%  { bottom: 60%; left: 50%; transform: scale(1.4); }
+  100% { bottom: 5%; left: 80%; transform: scale(1); }
 }
 
 @keyframes animation4 {
-  from { transform: translateX(0); }
-  to { transform: translateX(50px); }
+  0%   { bottom: 5%; right: 10%; }
+  50%  { bottom: 60%; right: 50%; }
+  100% { bottom: 5%; right: 80%; }
 }
 
 </style>
 </head>
+
 <body>
 
-<h1>CSS Animation</h1>
+<h1>CSS Animations</h1>
 
 <div class="div1"></div>
 <div class="div2"></div>
@@ -70,3 +85,4 @@ div {
 
 </body>
 </html>
+
