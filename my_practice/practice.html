@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Webpage</title>
+    <link rel="stylesheet" href="Practice.css">
+</head>
+<body>
+
+    <header class="header">
+      <h1>Student hub</h1>
+      <p>Welcome to the student hub!</p>
+        <nav>
+          <a href="#about">About</a>
+          <a href="#topics">Courses</a>
+          <a href="#schedule">Class Schedule</a>
+          <a href="#student_profile">Student Profile</a>
+          <a href="#fees_details">Fees Details</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="about" class="intro">
+            <h2>Learning Web Development</h2>
+            <p>Discover the fundamentals of <strong>web development</strong> and build your skills with our comprehensive courses.</p>
+            <p>Learn <strong>HTML</strong>, <strong>CSS</strong> to create dynamic and interactive websites through practical projects.</p>
+            <a href="https://www.w3schools.com/html/">Start Learning HTML</a> <br>
+            <a href="https://www.w3schools.com/css/">Start Learning CSS</a> <br>
+            <a href="#topics" class="see-more">See More</a>
+        </section>
+
+        <section id="topics" class="cards">
+            <article class="card">
+                <h2>HTML</h2>
+                <p>HTML (Hypertext Markup Language) is the standard markup language for creating web pages. It provides the structure and content of a webpage.</p>
+                <a href="https://www.w3schools.com/html/">Learn HTML</a>
+
+                <ul>
+                    <li>HTML Elements</li>
+                    <li>HTML Attributes</li>
+                    <li>HTML Forms</li>
+                    <li>HTML Tables</li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <h2>CSS</h2>
+                <p>CSS (Cascading Style Sheets) is used to style and layout web pages. It allows you to control the appearance of a webpage.</p>
+                <a href="https://www.w3schools.com/css/">Learn CSS</a>
+
+                <ul>
+                    <li>CSS Selectors</li>
+                    <li>CSS Properties</li>
+                    <li>CSS Box Model</li>
+                    <li>CSS Flexbox</li>
+                </ul>
+            </article>
+        </section>
+
+        <section id="schedule">
+            <h2 class="section-heading">Study Schedule</h2>
+            <table>
+                <tr>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Subject</th>
+                </tr>
+                <tr>
+                    <td>Monday</td>
+                    <td>9:00 AM - 10:30 AM</td>
+                    <td>HTML</td>
+                </tr>
+                <tr>
+                    <td>Tuesday</td>
+                    <td>9:00 PM - 10:30 PM</td>
+                    <td>CSS</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="join">
+            <h2 class="section-heading">Join the Club</h2>
+            <form>
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" placeholder="Enter your name" required><br><br>
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required><br><br>
+                <label for="phone">Phone Number:</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required><br><br>
+
+                <p>Choose your year:</p>
+                <label> <input type="radio" id="first_year" name="year" value="first_year"> First Year</label>
+                <label> <input type="radio" id="second_year" name="year" value="second_year"> Second Year</label>
+
+                <label> <input type="checkbox" name="terms" required> I agree to the terms and conditions</label>
+
+                <button type="submit">Register</button>
+                
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Student Hub. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

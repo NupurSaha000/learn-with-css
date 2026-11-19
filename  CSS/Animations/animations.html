@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+
+body {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+div {
+  width: 100px;
+  height: 100px;
+  animation-duration: 4s;
+  animation-iteration-count: infinite;
+}
+
+.div1 {
+  background: linear-gradient(45deg, aquamarine, yellow);
+  animation-name: animation1;
+}
+
+@keyframes animation1 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.div2 {
+  background: linear-gradient(45deg, #800080, #dd2476);
+  animation-name: animation2;
+}
+
+@keyframes animation2 {
+  from { transform: translateY(0); }
+  to { transform: translateY(50px); }
+}
+
+.div3 {
+  background: linear-gradient(45deg, #24c6dc, #514a9d);
+  animation-name: animation3;
+}
+
+@keyframes animation3 {
+  from { transform: scale(1); }
+  to { transform: scale(1.3); }
+}
+
+.div4 {
+  background: linear-gradient(45deg, #11998e, #38ef7d);
+  animation-name: animation4;
+}
+
+@keyframes animation4 {
+  from { transform: translateX(0); }
+  to { transform: translateX(50px); }
+}
+
+</style>
+</head>
+<body>
+
+<h1>CSS Animation</h1>
+
+<div class="div1"></div>
+<div class="div2"></div>
+<div class="div3"></div>
+<div class="div4"></div>
+
+</body>
+</html>

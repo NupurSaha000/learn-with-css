@@ -1,0 +1,204 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #160A0D;
+    color: #FFF1F2;
+    margin: 0;
+}
+
+.header {
+    background-color: #3B0A12;
+    color: #FFF1F2;
+    padding: 20px;
+    text-align: center;
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.header h1 {
+    font-family: 'Caveat', cursive;
+    font-size: 48px;
+    font-weight: 700;
+    color: #FFF1F2;
+    margin: 0;
+}
+
+.header p {
+    color: #FFF1F2;
+}
+
+.intro {
+    text-align: center;
+    padding: 30px;
+    color: #F8E9EB;
+}
+
+.intro h2 {
+    color: #FFCCD3;
+}
+
+.intro p {
+    color: #F8E9EB;
+}
+
+nav a {
+    color: #F8D7DB;
+    text-decoration: none;
+    margin-right: 15px;
+}
+
+nav a:hover {
+    color: #FF9AA8;
+    text-decoration: underline;
+}
+
+#about {
+    padding: 30px;
+    text-align: center;
+}
+
+#about {
+    color: #FF9AA8;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+#about a:not(.see-more):hover {
+    color: white;
+    text-decoration: underline;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background-color: #351219;
+    color: #F8E9EB;
+    border: 1px solid #74303C;
+    border-radius: 8px;
+    padding: 20px;
+    width: 220px;
+    text-align: center;
+    margin: 5px;
+    flex: 1;
+}
+
+.card h2 {
+    font-size: 24px;
+    color: #FF9AA8;
+    text-align: center;
+}
+
+.card a {
+    color: #FF9AA8;
+}
+
+.card a:hover {
+    color: white;
+}
+
+.section-heading {
+    text-align: center;
+    font-size: 24px;
+    color: #FFCCD3;
+}
+
+table {
+    width: 80%;
+    border-collapse: collapse;
+    margin: 20px auto;
+    background-color: #281015;
+    color: #FFF1F2;
+}
+
+th,
+td {
+    border: 1px solid #74303C;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background-color: #651525;
+    color: white;
+}
+
+td {
+    background-color: #281015;
+    color: #FFF1F2;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 90%;
+    max-width: 460px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #281015;
+    color: #FFF1F2;
+    border: 1px solid #74303C;
+    border-radius: 8px;
+}
+
+/* Removes extra line breaks inside the Flexbox form */
+form br {
+    display: none;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #A66A74;
+    border-radius: 4px;
+}
+
+button {
+    background-color: #941B2D;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #BD3045;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    background-color: #21070B;
+    color: #FFF1F2;
+}
+
+.see-more {
+    display: inline-block;
+    background-color: #941B2D;
+    color: white;
+    padding: 12px 25px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+}
+
+.see-more:hover {
+    background-color: #BD3045;
+    color: white;
+}
