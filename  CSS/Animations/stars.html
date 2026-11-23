@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falling Stars</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    overflow: hidden;
+}
+
+/* MAIN SKY */
+
+.sky {
+    width: 100%;
+    height: 100vh;
+    background: #000;
+    position: relative;
+    overflow: hidden;
+}
+
+/* STAR LAYERS */
+
+.stars {
+    position: absolute;
+    inset: -100%;
+    background-image:
+        radial-gradient(1px 1px at 20px 30px, white 100%, transparent),
+        radial-gradient(1px 1px at 80px 90px, white 100%, transparent),
+        radial-gradient(1px 1px at 150px 50px, white 100%, transparent),
+        radial-gradient(1px 1px at 200px 130px, white 100%, transparent),
+        radial-gradient(1px 1px at 250px 20px, white 100%, transparent),
+        radial-gradient(1px 1px at 300px 100px, white 100%, transparent),
+        radial-gradient(1px 1px at 350px 60px, white 100%, transparent);
+
+    background-size: 400px 200px;
+    animation: falling 20s linear infinite;
+}
+
+.stars2 {
+    position: absolute;
+    inset: -100%;
+    background-image:
+        radial-gradient(2px 2px at 40px 70px, white 100%, transparent),
+        radial-gradient(2px 2px at 180px 120px, #80cfff 100%, transparent),
+        radial-gradient(2px 2px at 280px 40px, white 100%, transparent),
+        radial-gradient(2px 2px at 350px 150px, #b5a0ff 100%, transparent);
+
+    background-size: 450px 220px;
+    animation: falling 12s linear infinite;
+}
+
+.stars3 {
+    position: absolute;
+    inset: -100%;
+    background-image:
+        radial-gradient(2px 2px at 100px 100px, white 100%, transparent),
+        radial-gradient(2px 2px at 300px 200px, #7eeaff 100%, transparent),
+        radial-gradient(3px 3px at 500px 80px, white 100%, transparent),
+        radial-gradient(2px 2px at 700px 150px, white 100%, transparent);
+
+    background-size: 800px 300px;
+    animation: falling 8s linear infinite;
+}
+
+/* BRIGHT STAR */
+
+.glow {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: white;
+    box-shadow:
+        0 0 5px white,
+        0 0 15px cyan,
+        0 0 30px blue;
+
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes falling {
+
+    from {
+        transform: translateY(-200px);
+    }
+
+    to {
+        transform: translateY(700px);
+    }
+
+}
+
+@keyframes glow {
+    from {
+        opacity: 0.3;
+        transform: scale(0.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.5);
+    }
+}
+
+/* GLOWING STARS */
+.star1 {
+    top: 15%;
+    left: 20%;
+}
+
+.star2 {
+    top: 40%;
+    left: 75%;
+    animation-delay: 1s;
+}
+
+.star3 {
+    top: 70%;
+    left: 35%;
+    animation-delay: 0.5s;
+}
+
+.star4 {
+    top: 25%;
+    left: 90%;
+    animation-delay: 1.5s;
+}
+
+.star5 {
+    top: 80%;
+    left: 60%;
+    animation-delay: 0.8s;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sky">
+
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+
+    <div class="glow star1"></div>
+    <div class="glow star2"></div>
+    <div class="glow star3"></div>
+    <div class="glow star4"></div>
+    <div class="glow star5"></div>
+
+</div>
+
+</body>
+</html>
