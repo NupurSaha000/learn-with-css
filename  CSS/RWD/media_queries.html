@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <style>
+        body {
+            background-color:bisque;
+        }
         .box {
             width: 400px;
             height: 400px;
@@ -22,8 +25,20 @@
                 background-color: blue;
             }
         }
-    </style>
+
+        @media (min-height: 550px) {
+            .box {
+                background-color:aquamarine;
+            }
+        } 
+
+        @media (min-height: 670px) {
+            .box {
+                background-color:indigo;
+            }
+        }
+        </style>
 </head>
 <body>
-    <div class="box"></div>
+    <div class="box">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maiores earum nulla iste voluptatem? Aliquam maxime, ducimus praesentium tempore maiores ut quisquam temporibus eaque, obcaecati sequi ipsa quod pariatur excepturi est!</div>
 </html>
