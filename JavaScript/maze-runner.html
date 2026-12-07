@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Maze Runner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000;
+               font-family: "Segoe UI", system-ui, Arial, sans-serif; color: #fff; user-select: none; }
+  :root { --accent: #74c0fc; }
+
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  canvas.shake { animation: shake .4s linear; }
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-10px, 5px); }
+    40% { transform: translate(10px, -5px); }
+    60% { transform: translate(-6px, 3px); }
+    80% { transform: translate(6px, -2px); }
+  }
+
+  /* Overlay screens fade in and out with a CSS transition */
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 14px; padding: 20px; text-align: center;
+            background: rgba(0, 0, 0, .55);
+            transition: opacity .4s ease, visibility .4s ease; }
+  .screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .screen > * { animation: rise .5s ease both; }
+  .screen > h1 { animation: rise .5s ease both, bob 2.2s ease-in-out .5s infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+  h1 { font-size: clamp(38px, 9vw, 74px); letter-spacing: 4px;
+       text-shadow: 0 0 18px var(--accent), 0 5px 0 #1d4e6b; }
+  .hint { font-size: 14px; opacity: .85; line-height: 1.6; }
+
+  button { font: inherit; border: none; outline: none; padding: 12px 26px; border-radius: 999px;
+           cursor: pointer; font-weight: 800; color: #222; background: var(--accent);
+           box-shadow: 0 6px 0 rgba(0, 0, 0, .35);
+           transition: transform .15s ease, box-shadow .15s ease, background .6s ease; }
+  button:hover { transform: translateY(-2px) scale(1.05); }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+  button.danger { background: #ff6b6b; color: #fff; }
+  input { font: inherit; padding: 10px 14px; border-radius: 10px; background: #fff; color: #222;
+          min-width: 180px; border: none; outline: none; user-select: text; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+  #hud { position: fixed; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between;
+         align-items: flex-start; font-weight: 800; font-size: 18px; text-shadow: 0 2px 4px #000; pointer-events: none; }
+  #hud .box { background: rgba(0, 0, 0, .35); padding: 6px 12px; border-radius: 10px; }
+  #mute { position: fixed; bottom: 12px; right: 12px; padding: 8px 14px; font-size: 14px; z-index: 5; }
+
+  .banner { position: fixed; top: 35%; left: 50%; font-size: clamp(28px, 6vw, 52px); font-weight: 900;
+            white-space: nowrap; text-shadow: 0 0 20px #fff, 0 4px 0 #000; pointer-events: none;
+            animation: banner 1.3s ease forwards; }
+  @keyframes banner {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+    20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    35%  { transform: translate(-50%, -50%) scale(1); }
+    80%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) translateY(-30px); }
+  }
+  .pop { position: fixed; font-weight: 900; color: var(--accent); text-shadow: 0 2px 4px #000;
+         pointer-events: none; transform: translate(-50%, -50%); animation: pop .8s ease-out forwards; }
+  @keyframes pop { to { opacity: 0; transform: translate(-50%, -90px) scale(1.5); } }
+
+  table { border-collapse: collapse; border-radius: 12px; overflow: hidden;
+          background: rgba(255, 255, 255, .08); min-width: min(380px, 90vw); }
+  th, td { padding: 8px 14px; text-align: left; }
+  th { background: rgba(255, 255, 255, .18); }
+  tbody tr { transition: background .3s ease; }
+  tbody tr:nth-child(even) { background: rgba(255, 255, 255, .05); }
+  tbody tr:hover { background: rgba(255, 255, 255, .15); }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div class="box">Score <b id="score">0</b> &nbsp;🪙 <b id="coins">0</b></div>
+  <div class="box">Best Score : <b id="best">0</b></div>
+</div>
+<button id="mute">🔊 Sound</button>
+
+<div id="start" class="screen">
+  <h1>MAZE RUNNER</h1>
+  <p class="hint">An endless maze. Dodge, collect, survive.</p>
+  <div class="row">
+    <button id="playBtn">▶ Play</button>
+    <button id="lbBtn">🏆 Leaderboard</button>
+  </div>
+  <p class="hint">← → / A D : change lane &nbsp;·&nbsp; ↑ / W / Space : jump &nbsp;·&nbsp; ↓ / S : slide &nbsp;·&nbsp; P : pause<br>
+     Phone: swipe left/right, up, down (tap = jump)</p>
+</div>
+
+<div id="over" class="screen hidden">
+  <h1 style="font-size:48px">GAME OVER</h1>
+  <p>Score: <b id="finalScore">0</b></p>
+  <div class="row">
+    <input id="nameIn" maxlength="12" placeholder="Your name">
+    <button id="saveBtn">Save score</button>
+  </div>
+  <div class="row">
+    <button id="againBtn">↻ Retry</button>
+    <button id="menuBtn2">Menu</button>
+  </div>
+</div>
+
+<div id="lb" class="screen hidden">
+  <h1 style="font-size:40px">LEADERBOARD</h1>
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Score</th></tr></thead>
+    <tbody id="lbBody"></tbody>
+  </table>
+  <div class="row">
+    <button id="clearBtn" class="danger">Clear</button>
+    <button id="lbBack">Back</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. CANVAS, SIZE AND PROJECTION (3D -> 2D)
+   ========================================================= */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+let W, H, HZ, CX, LANE_PX, F, CAM_H;   // screen size, horizon, centre x, pixels per lane, focal length, camera height
+const PZ = 1.6;        // depth where the player stands
+const ZN = 0.9;        // near clipping distance (nothing closer is drawn)
+const FAR = 60;        // how far ahead the maze is generated
+const ROW_LEN = 3;     // distance between two maze rows
+const GRAV = 30, JUMP_V = 11;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;       // 2 or 3 on phones and Retina screens
+  W = innerWidth;
+  H = innerHeight;
+  cv.width = W * dpr;                             // real pixels: sharp
+  cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);         // setting width clears this, so do it after; we still draw in CSS pixels
+  HZ = H * 0.33;
+  CX = W / 2;
+  LANE_PX = Math.min(W * 0.24, H * 0.16);
+  F = LANE_PX * PZ;
+  CAM_H = Math.min(3.2, Math.max(1.5, (H * 0.8 - HZ) / LANE_PX));
+}
+addEventListener('resize', resize);
+
+// World x is in lane units (-1, 0, 1 = lanes). z = depth. y = height.
+const sx = (x, z) => CX + x * F / z;             // screen x
+const gy = z => HZ + CAM_H * F / z;              // screen y of the ground at depth z
+const sy = (y, z) => HZ + (CAM_H - y) * F / z;   // screen y of a point at height y
+
+/* =========================================================
+   2. THEME (Winter only) AND COLOURS
+   To add a festival later: copy this object, change the colours,
+   and call setTheme() with the new object.
+   ========================================================= */
+const WINTER = {
+  sky: ['#8ecae6', '#f1faee'], ground: '#e0fbfc', lane: '#c2dfe3',
+  wall: '#457b9d', accent: '#74c0fc',
+  bpm: 110, wave: 'sine', bass: 87, scale: [0, 2, 4, 7, 9]
+};
+
+let theme = null;   // tempo, wave and notes (used by the music)
+let pal = null;     // colours as [r, g, b] arrays (used by the drawing)
+
+const hexToRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+
+function setTheme(th) {
+  theme = th;
+  pal = {
+    sky0: hexToRGB(th.sky[0]), sky1: hexToRGB(th.sky[1]), ground: hexToRGB(th.ground),
+    lane: hexToRGB(th.lane), wall: hexToRGB(th.wall), accent: hexToRGB(th.accent)
+  };
+  document.documentElement.style.setProperty('--accent', th.accent);
+}
+
+/* =========================================================
+   3. GAME STATE
+   ========================================================= */
+let state = 'menu';            // 'menu' | 'playing' | 'dead'
+let paused = false;
+let rows = [];                 // maze rows: { z, cells[3], coins[3], taken[3] }
+let genZ = 0, genLane = 1;     // depth of the next row to create, and the safe-corridor lane
+let parts = [];                // snow flakes
+let dist = 0, speed = 9, score = 0, coins = 0, bestScore = 0, saved = false;
+let px = 0, laneT = 1;         // px = visual x of player, laneT = target lane 0..2
+let y = 0, vy = 0, slideT = 0; // jump height, vertical speed, slide timer
+let tt = 0;                    // total time (for animations)
+
+/* =========================================================
+   4. AUDIO (Web Audio API: sounds are made by code, no files)
+   ========================================================= */
+let audioCtx = null, master = null, muted = false, musicOn = false;
+let step = 0, nextNote = 0;
+const MELODY = [0, 2, 4, 2, 1, 3, 4, 1];   // one 8-note tune, repeated forever
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    master = audioCtx.createGain();
+    master.gain.value = 0.3;
+    master.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function tone(freq, t, dur, type = 'square', vol = 0.15) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+function sweep(f0, f1, dur, type = 'square', vol = 0.2) {
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+
+function sfx(name) {
+  if (!audioCtx || muted) return;
+  const t = audioCtx.currentTime;
+  if (name === 'jump')  sweep(300, 900, 0.18);
+  if (name === 'slide') sweep(260, 120, 0.2, 'triangle', 0.25);
+  if (name === 'swipe') sweep(500, 700, 0.08, 'sine', 0.15);
+  if (name === 'crash') sweep(400, 40, 0.6, 'sawtooth', 0.3);
+}
+
+// Background music: a bass and a melody that repeat forever.
+// Notes are scheduled a little ahead of time, which keeps the rhythm steady.
+function scheduleMusic() {
+  if (!audioCtx || !musicOn) return;
+  if (muted) { nextNote = audioCtx.currentTime; return; }
+  const eighth = 60 / theme.bpm / 2;                // length of one step in seconds
+  while (nextNote < audioCtx.currentTime + 0.12) {
+    const s = step % 16;                             // position inside the 16-step loop
+    if (s % 4 === 0) tone(theme.bass, nextNote, eighth * 3.5, theme.wave, 0.18);   // bass on every beat
+    if (step % 2 === 0) {                            // melody on every 2nd step
+      const deg = theme.scale[MELODY[(step / 2) % MELODY.length] % theme.scale.length];
+      tone(theme.bass * 4 * Math.pow(2, (deg + (s >= 8 ? 12 : 0)) / 12), nextNote, eighth * 0.9, 'square', 0.06);
+    }
+    step++;
+    nextNote += eighth;
+  }
+}
+setInterval(scheduleMusic, 25);
+
+$('mute').onclick = () => {
+  muted = !muted;
+  if (master) master.gain.value = muted ? 0 : 0.3;
+  $('mute').textContent = muted ? '🔇 Muted' : '🔊 Sound';
+};
+
+/* =========================================================
+   5. ENDLESS MAZE GENERATION
+   Each row has 3 lanes. One lane is the safe corridor and is never blocked.
+   The corridor can move one lane at a time, but only into a lane that was
+   empty in the previous row. So a path always exists.
+   ========================================================= */
+function genRow() {
+  const prev = rows[rows.length - 1];
+
+  if (Math.random() < 0.35) {
+    const cand = genLane + (Math.random() < 0.5 ? -1 : 1);
+    if (cand >= 0 && cand <= 2 && (!prev || prev.cells[cand] === null)) genLane = cand;
+  }
+
+  const density = Math.min(0.85, 0.45 + dist / 2500);   // more obstacles the further you run
+  const cells = [null, null, null];
+  const rowCoins = [false, false, false];
+  const taken = [false, false, false];
+
+  for (let i = 0; i < 3; i++) {
+    if (i === genLane) { rowCoins[i] = Math.random() < 0.45; continue; }   // corridor stays free
+    if (Math.random() < density) {
+      const r = Math.random();
+      cells[i] = r < 0.4 ? 'block' : r < 0.7 ? 'low' : 'beam';
+    }
+  }
+  rows.push({ z: genZ, cells, coins: rowCoins, taken });
+  genZ += ROW_LEN;
+}
+
+/* =========================================================
+   6. SNOW (the winter particle effect)
+   ========================================================= */
+function updateParts(dt) {
+  if (Math.random() < 30 * dt) {
+    parts.push({ x: Math.random() * W, y: -10, t: 0, life: 10, ph: Math.random() * 6.28, sz: 2 + Math.random() * 3 });
+  }
+  for (const p of parts) {
+    p.t += dt;
+    p.x += Math.sin(p.t * 2 + p.ph) * 30 * dt;     // gentle side-to-side drift
+    p.y += 70 * dt;
+  }
+  parts = parts.filter(p => p.t < p.life && p.y < H + 40);
+}
+
+function drawParts() {
+  ctx.fillStyle = '#fff';
+  ctx.globalAlpha = 0.8;
+  for (const p of parts) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.sz * 0.7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* =========================================================
+   7. PLAYER CONTROLS
+   ========================================================= */
+const live = () => state === 'playing' && !paused;   // can the player act right now?
+function bodyH() { return slideT > 0 && y === 0 ? 0.5 : 1.3; }   // body height (sliding = short)
+
+function moveLane(d) {
+  if (!live()) return;
+  laneT = Math.max(0, Math.min(2, laneT + d));
+  sfx('swipe');
+}
+function jump() {
+  if (!live() || y > 0) return;
+  vy = JUMP_V; slideT = 0; sfx('jump');
+}
+function slide() {
+  if (!live()) return;
+  if (y > 0) vy = -JUMP_V;          // in the air: drop fast
+  else { slideT = 0.7; sfx('slide'); }
+}
+function togglePause() {
+  if (state === 'playing') paused = !paused;
+}
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;                  // let the name box receive every key
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;                                      // ignore keys held down (auto-repeat)
+  if (e.code === 'Enter' && !$('start').classList.contains('hidden')) {
+    e.preventDefault();                                      // stop the button from clicking a second time
+    startGame();
+    return;
+  }
+  if (e.code === 'KeyP') { togglePause(); return; }
+  switch (e.code) {
+    case 'ArrowLeft': case 'KeyA': moveLane(-1); break;
+    case 'ArrowRight': case 'KeyD': moveLane(1); break;
+    case 'ArrowUp': case 'KeyW': case 'Space': jump(); break;
+    case 'ArrowDown': case 'KeyS': slide(); break;
+  }
+});
+
+// Touch: swipe left/right to change lane, swipe up to jump, swipe down to slide, tap to jump
+let touch0 = null;
+addEventListener('touchstart', e => {
+  touch0 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  ensureAudio();
+}, { passive: true });
+addEventListener('touchend', e => {
+  const start = touch0;
+  touch0 = null;
+  if (!start || !live()) return;
+  if (e.target.closest && e.target.closest('button')) return;   // taps on buttons are not moves
+  const t = e.changedTouches[0];
+  const dx = t.clientX - start.x, dy = t.clientY - start.y;
+  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+  else if (dy < -30) jump();
+  else if (dy > 30) slide();
+  else jump();
+}, { passive: true });
+
+// Pause automatically when you switch to another tab
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'playing') paused = true;
+});
+
+/* =========================================================
+   8. GAME FLOW: START, UPDATE, COLLISIONS, DEATH
+   ========================================================= */
+function startGame() {
+  ensureAudio();
+  rows = []; parts = [];
+  genZ = 6; genLane = 1;
+  px = 0; laneT = 1; y = 0; vy = 0; slideT = 0;
+  dist = 0; score = 0; coins = 0; speed = 9; saved = false; paused = false;
+  while (genZ < FAR) genRow();
+
+  show('start', false); show('over', false); show('lb', false);
+  state = 'playing';
+  musicOn = true; step = 0;
+  if (audioCtx) nextNote = audioCtx.currentTime + 0.1;
+  banner('GO!');
+  updateHud();
+}
+
+function update(dt) {
+  speed = Math.min(18, 9 + dist / 100);     // gets faster the further you run
+  const move = speed * dt;
+  dist += move;
+  genZ -= move;
+  for (const r of rows) r.z -= move;        // the world scrolls toward the camera
+  while (rows.length && rows[0].z < -1) rows.shift();
+  while (genZ < FAR) genRow();
+
+  px += (laneT - 1 - px) * Math.min(1, dt * 16);   // smooth lane change
+  if (slideT > 0) slideT -= dt;
+  vy -= GRAV * dt;
+  y += vy * dt;
+  if (y <= 0) { y = 0; vy = 0; }
+
+  checkRows();
+  if (state !== 'playing') return;          // checkRows may have ended the game
+
+  score = Math.floor(dist) + coins * 10;
+  updateHud();
+}
+
+function checkRows() {
+  const lane = Math.round(px) + 1;          // which lane (0..2) the player is in
+  const bh = bodyH();
+  for (const r of rows) {
+    const dz = Math.abs(r.z - PZ);
+    if (dz > 0.7) continue;                 // not overlapping the player in depth
+    const c = r.cells[lane];
+    if (c === 'block' || (c === 'low' && y < 0.5) || (c === 'beam' && y + bh > 0.9 && y < 1.6)) {
+      die();
+      return;
+    }
+    if (r.coins[lane] && !r.taken[lane] && dz < 0.5) {
+      r.taken[lane] = true; coins++;
+      popText('+10', sx(lane - 1, PZ), sy(1.5, PZ));
+    }
+  }
+}
+
+function die() {
+  if (state !== 'playing') return;
+  state = 'dead';
+  musicOn = false;
+  sfx('crash');
+  cv.classList.remove('shake'); void cv.offsetWidth; cv.classList.add('shake');
+  setTimeout(showOver, 900);
+}
+
+function showOver() {
+  $('finalScore').textContent = score;
+  show('over', true);
+}
+
+function updateHud() {
+  bestScore = Math.max(bestScore, score);
+  $('score').textContent = score;
+  $('coins').textContent = coins;
+  $('best').textContent = bestScore;
+}
+
+function banner(text) {
+  const d = document.createElement('div');
+  d.className = 'banner'; d.textContent = text;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1400);
+}
+
+function popText(text, x, yy) {
+  const d = document.createElement('div');
+  d.className = 'pop'; d.textContent = text;
+  d.style.left = x + 'px'; d.style.top = yy + 'px';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 850);
+}
+
+/* =========================================================
+   9. DRAWING
+   ========================================================= */
+function drawSky() {
+  const g = ctx.createLinearGradient(0, 0, 0, HZ);
+  g.addColorStop(0, rgb(pal.sky0)); g.addColorStop(1, rgb(pal.sky1));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, HZ + 2);
+
+  ctx.fillStyle = rgb(pal.accent);                       // sun
+  ctx.beginPath(); ctx.arc(W * 0.8, HZ * 0.45, Math.min(W, H) * 0.06, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = rgb(pal.wall);                         // hills scroll slowly (parallax)
+  ctx.beginPath(); ctx.moveTo(0, HZ);
+  for (let x = 0; x <= W + 20; x += 20)
+    ctx.lineTo(x, HZ - 25 - 20 * Math.sin((x + dist * 4) * 0.01) - 8 * Math.sin(x * 0.03));
+  ctx.lineTo(W, HZ); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = rgb(pal.ground); ctx.fillRect(0, HZ, W, H - HZ);
+}
+
+function drawRoad() {
+  ctx.fillStyle = rgb(pal.lane);                         // road surface
+  ctx.beginPath();
+  ctx.moveTo(sx(-1.5, ZN), gy(ZN)); ctx.lineTo(sx(-1.5, FAR), gy(FAR));
+  ctx.lineTo(sx(1.5, FAR), gy(FAR)); ctx.lineTo(sx(1.5, ZN), gy(ZN));
+  ctx.closePath(); ctx.fill();
+
+  for (const side of [-1, 1]) {                          // hedges = the maze walls
+    const xw = side * 1.5;
+    ctx.fillStyle = rgb(pal.wall);
+    ctx.beginPath();
+    ctx.moveTo(sx(xw, FAR), sy(1.2, FAR)); ctx.lineTo(sx(xw, ZN), sy(1.2, ZN));
+    ctx.lineTo(sx(xw, ZN), gy(ZN)); ctx.lineTo(sx(xw, FAR), gy(FAR));
+    ctx.closePath(); ctx.fill();
+  }
+
+  for (const r of rows) {                                // dashed lane dividers
+    if (r.z < ZN || r.z > FAR) continue;
+    const z2 = r.z + ROW_LEN * 0.4;
+    ctx.strokeStyle = 'rgba(255,255,255,.45)';
+    ctx.lineWidth = Math.max(1, 0.05 * F / r.z);
+    for (const xl of [-0.5, 0.5]) {
+      ctx.beginPath();
+      ctx.moveTo(sx(xl, r.z), gy(r.z)); ctx.lineTo(sx(xl, z2), gy(z2));
+      ctx.stroke();
+    }
+  }
+}
+
+// A box (obstacle) in world coordinates: front face + lighter top face
+function drawBox(x0, x1, y0, y1, z, col) {
+  const zf = Math.max(0.5, z - 0.4), zb = z + 0.4;
+  const xl = sx(x0, zf), xr = sx(x1, zf), top = sy(y1, zf), bot = sy(y0, zf);
+  ctx.fillStyle = col;
+  ctx.fillRect(xl, top, xr - xl, bot - top);
+  ctx.fillStyle = 'rgba(255,255,255,.28)';
+  ctx.beginPath();
+  ctx.moveTo(xl, top); ctx.lineTo(xr, top);
+  ctx.lineTo(sx(x1, zb), sy(y1, zb)); ctx.lineTo(sx(x0, zb), sy(y1, zb));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawCoin(x, z) {
+  const cx = sx(x, z), cy = sy(0.9 + 0.12 * Math.sin(tt * 4), z), r = 0.22 * F / z;
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(1, r * Math.abs(Math.cos(tt * 5))), r, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+function drawRow(r) {
+  for (let i = 0; i < 3; i++) {
+    const x = i - 1, c = r.cells[i];
+    if (c === 'block') drawBox(x - 0.4, x + 0.4, 0, 1.6, r.z, rgb(pal.wall));
+    else if (c === 'low') drawBox(x - 0.4, x + 0.4, 0, 0.5, r.z, '#ff6b6b');
+    else if (c === 'beam') {                             // overhead bar: slide under it or jump over it
+      drawBox(x - 0.4, x + 0.4, 0.9, 1.6, r.z, '#f4a261');
+      drawBox(x - 0.45, x - 0.38, 0, 0.9, r.z, '#555');
+      drawBox(x + 0.38, x + 0.45, 0, 0.9, r.z, '#555');
+    }
+    if (r.coins[i] && !r.taken[i]) drawCoin(x, r.z);
+  }
+}
+
+function drawPlayer() {
+  const k = F / PZ;                         // screen pixels per world unit at player depth
+  const cx = sx(px, PZ), ground = gy(PZ), fy = ground - y * k;
+
+  ctx.fillStyle = 'rgba(0,0,0,.35)';        // shadow shrinks when jumping
+  ctx.beginPath();
+  ctx.ellipse(cx, ground, 0.45 * k * (1 - 0.3 * Math.min(y, 1)), 0.12 * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const SHIRT = '#3a86ff', PANTS = '#264653', SKIN = '#ffd6a5', HAIR = '#3d2b1f';
+
+  if (slideT > 0 && y === 0) {              // sliding pose
+    ctx.fillStyle = SHIRT; ctx.fillRect(cx - 0.55 * k, fy - 0.5 * k, 1.1 * k, 0.38 * k);
+    ctx.fillStyle = SKIN;  ctx.beginPath(); ctx.arc(cx + 0.6 * k, fy - 0.36 * k, 0.2 * k, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PANTS; ctx.fillRect(cx - 0.6 * k, fy - 0.14 * k, 0.5 * k, 0.14 * k);
+    return;
+  }
+
+  const run = y === 0 ? Math.sin(tt * 24) : 0;   // legs alternate while running
+  ctx.fillStyle = PANTS;
+  ctx.fillRect(cx - 0.2 * k,  fy - 0.5 * k - run * 0.08 * k, 0.16 * k, 0.5 * k + run * 0.08 * k);
+  ctx.fillRect(cx + 0.04 * k, fy - 0.5 * k + run * 0.08 * k, 0.16 * k, 0.5 * k - run * 0.08 * k);
+  ctx.fillStyle = SHIRT; ctx.fillRect(cx - 0.25 * k, fy - 1.0 * k, 0.5 * k, 0.5 * k);
+  ctx.fillStyle = SKIN;  ctx.beginPath(); ctx.arc(cx, fy - 1.18 * k, 0.2 * k, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = HAIR;  ctx.beginPath(); ctx.arc(cx, fy - 1.22 * k, 0.2 * k, Math.PI, 0); ctx.fill();
+}
+
+function render() {
+  drawSky();
+  drawRoad();
+  let drewPlayer = false;
+  // Painter's algorithm: draw far rows first, near rows last
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (!drewPlayer && r.z < PZ) { drawPlayer(); drewPlayer = true; }
+    if (r.z > ZN) drawRow(r);
+  }
+  if (!drewPlayer) drawPlayer();
+  drawParts();
+}
+
+/* =========================================================
+   10. LEADERBOARD (saved in the browser with localStorage)
+   ========================================================= */
+const LB_KEY = 'mazeRunner.leaderboard';
+function loadLB() {
+  try { return JSON.parse(localStorage.getItem(LB_KEY)) || []; } catch (e) { return []; }
+}
+function saveLB(list) {
+  try { localStorage.setItem(LB_KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
+}
+function topScore() { const l = loadLB(); return l.length ? l[0].score : 0; }
+function addScore(name, pts) {
+  const list = loadLB();
+  list.push({ name, score: pts, date: new Date().toLocaleDateString() });
+  list.sort((a, b) => b.score - a.score);
+  saveLB(list.slice(0, 10));                // keep only the top 10
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+function renderLB() {
+  const list = loadLB();
+  $('lbBody').innerHTML = list.length
+    ? list.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.name)}</td><td>${e.score}</td></tr>`).join('')
+    : '<tr><td colspan="3">No scores yet. Go play!</td></tr>';
+}
+
+/* =========================================================
+   11. UI BUTTONS AND SCREENS
+   ========================================================= */
+function show(id, on) { $(id).classList.toggle('hidden', !on); }
+
+$('playBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('menuBtn2').onclick = () => { show('over', false); show('start', true); };
+$('lbBtn').onclick = () => { renderLB(); show('start', false); show('lb', true); };
+$('lbBack').onclick = () => { show('lb', false); show('start', true); };
+$('clearBtn').onclick = () => {
+  if (confirm('Delete all saved scores?')) {
+    saveLB([]);
+    bestScore = 0;
+    $('best').textContent = 0;
+    renderLB();
+  }
+};
+$('saveBtn').onclick = () => {
+  if (saved) return;
+  saved = true;
+  addScore($('nameIn').value.trim() || 'Player', score);
+  renderLB();
+  show('over', false); show('lb', true);
+};
+$('nameIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('saveBtn').click();   // Enter in the name box saves the score
+});
+
+/* =========================================================
+   12. MAIN LOOP AND START-UP
+   ========================================================= */
+function drawPaused() {
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 48px Segoe UI, Arial';
+  ctx.textAlign = 'center'; ctx.fillText('PAUSED', W / 2, H / 2);
+  ctx.textAlign = 'left';
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);   // clamp so a lag spike doesn't teleport things
+  last = now;
+  if (!paused) tt += dt;
+  if (state === 'playing' && !paused) update(dt);
+  if (!paused) updateParts(dt);                    // snow falls on the menu and freezes when paused
+  render();
+  if (paused) drawPaused();
+  requestAnimationFrame(frame);
+}
+
+// Start-up
+resize();
+setTheme(WINTER);
+bestScore = topScore();
+updateHud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
