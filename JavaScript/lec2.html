@@ -22,7 +22,20 @@
     <button onclick="console.log('Print on Console')">Print on Console</button>
 
     <script>
-        document.write("<h1>My name is Nupur</h1>");
+        document.write("<h1>JS basics</h1>");
+    </script>
+    <p id="demo">Learning JavaScript basics</p>
+
+    <script>
+        document.getElementById("demo").innerHTML = "<strong>Learning JavaScript</strong>";
+    </script>
+
+    <p id="test">This is a test paragraph.</p>
+
+    <script>
+        document.write("<h1>JS basics</h1>");
+        document.getElementById("test").innerHTML = "<strong>Learning JavaScript</strong>";
+        document.getElementById("test").textContent = "Welcome to JavaScript!";
     </script>
 </body>
 </html>
