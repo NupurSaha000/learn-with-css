@@ -5,24 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
-<body>
+    <body>
     <script>
         // let name = "Nupur";               // Variable declaration
         // let age = 18;                     // Variable initialization
         // console.log("Name: " + name);     //variable declaration and initialization
         // console.log("Age: " + age);
 
-        var name = "Lily"; 
-        let name = "Nupur"; 
+        // var name = "Lily"; 
+        // let name = "Nupur"; 
 
-        console.log("Name: " + name);
+        // console.log("Name: " + name);
 
-        const college = "ABC College";
+        // const college = "ABC College";
 
-        console.log(college);
+        // console.log(college);
 
-        const age = 18;
-        console.log("Age: " + age);
+        // const age = 18;
+        // console.log("Age: " + age);
+
+
+    //Primitive Data Types
+        let name = 'Lily'; 
+         console.log(name);            
+        let age = 18;   
+         console.log(age);               
+        let price = 19.99; 
+         console.log(price);                
+        let idStudent = true;  
+         console.log(idStudent);
+        let city;
+         console.log("Print city",city);
+        // let city = "Hyderabad"; 
+        //  console.log("Print city",city);   
+        let result = null;  
+         console.log("Result",result);
+        let bigNumber = 1234567890123456789012345678901234567890n;
+        console.log(bigNumber);
+        let id = Symbol('id');
+        console.log(id);
+
+    //Non-Primitive Data Types
+        let student = {
+            name: "Lily",
+            age: 18,
+            123: "lily@example.com",
+            course: "B.Tech",
+            address: {
+                city: "Hyderabad",
+                state: "Telangana",
+                pincode: 500081
+            }
+        };
+        console.log("student",student.name);
+        console.log("student age",student.age);
+        console.log("student email",student["123"]);
+        console.log("student course",student.course);
+        console.log("student city",student.address.city);
+        console.log("student state",student.address.state);
+        console.log("student pincode",student.address.pincode);
+
+        let fruits = ["Apple", "Banana", "Mango", "Orange"];
+        console.log(fruits);
+        console.log(fruits[0]);
+        console.log(fruits[1]);
+        console.log(fruits[2]);
+        console.log(fruits[3]);
     </script>
-</body>
+    </body>
 </html>
