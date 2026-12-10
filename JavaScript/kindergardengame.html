@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Counting Fun</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #fff8e1; }
+    #level { font-size: 22px; color: #666; }
+    #question { font-size: 40px; font-weight: bold; }
+    #pictures { font-size: 52px; min-height: 70px; }
+    #buttons { display: flex; justify-content: center; gap: 16px; margin: 20px; min-height: 110px; }
+    #buttons button { width: 110px; height: 110px; border: none; border-radius: 20px; background: #42a5f5; color: white; font-size: 56px; font-weight: bold; cursor: pointer; }
+    #message { font-size: 32px; min-height: 45px; }
+    #stars { font-size: 36px; letter-spacing: 6px; }
+    .big-button { font-size: 28px; padding: 16px 28px; border: none; border-radius: 16px; color: white; cursor: pointer; margin: 8px; }
+    #start { background: #ffa726; }
+    #again { background: #66bb6a; display: none; }
+    #game { display: none; }
+  </style>
+</head>
+<body>
+  <h1>🔢 Counting Fun!</h1>
+
+  <div id="start-screen">
+    <p>Tap the button to start. You should hear a happy sound.</p>
+    <button id="start" class="big-button" onclick="startGame()">Start 🔊</button>
+  </div>
+
+  <div id="game">
+    <p id="level"></p>
+    <p id="question"></p>
+    <div id="pictures"></div>
+    <div id="buttons"></div>
+    <p id="message"></p>
+    <p id="stars"></p>
+    <button id="again" class="big-button" onclick="restart()">Play again 🔁</button>
+  </div>
+
+  <script>
+    const levels = [3, 5, 10];                  // biggest number in each level
+    const pictures = ["🍎", "🐶", "⭐", "🚗", "🌸"];
+    let level = 0;                              // 0, 1, or 2
+    let correctInLevel = 0;                     // stars in this level (0 to 5)
+    let answer = 0;                             // the right number this round
+    let audioCtx = null;                        // created on the first click
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // ---------- Sound ----------
+
+    // Returns the audio engine, creating it the first time (inside a click)
+    function getAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Makes one tone: pitch (freq), length (duration), wave shape (type), start delay
+    function playTone(freq, duration, type = "sine", delay = 0) {
+      try {
+        const ctx = getAudio();
+        const osc = ctx.createOscillator();     // the tone generator
+        const gain = ctx.createGain();          // the volume control
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const start = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.2, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);  // fade out
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch (e) {
+        console.log("Sound is not available:", e);  // the game still works without sound
+      }
+    }
+
+    // Right answer: three rising notes (C, E, G)
+    function playCorrect() {
+      playTone(523, 0.2, "sine", 0);
+      playTone(659, 0.2, "sine", 0.15);
+      playTone(784, 0.4, "sine", 0.3);
+    }
+
+    // Wrong answer: one low, soft buzz
+    function playWrong() {
+      playTone(220, 0.35, "triangle", 0);
+    }
+
+    // ---------- Game ----------
+
+    function startGame() {
+      playCorrect();                            // the chime proves the sound works
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("game").style.display = "block";
+      startRound();
+    }
+
+    function startRound() {
+      const max = levels[level];
+      answer = 1 + Math.floor(Math.random() * max);
+      const picture = pictures[Math.floor(Math.random() * pictures.length)];
+
+      document.getElementById("level").textContent = "Level " + (level + 1) + " of " + levels.length;
+      document.getElementById("question").textContent = "How many?";
+      document.getElementById("pictures").textContent = Array(answer).fill(picture).join(" ");
+      document.getElementById("message").textContent = "";
+      document.getElementById("stars").textContent = "⭐".repeat(correctInLevel) + "☆".repeat(5 - correctInLevel);
+
+      // Up to 3 buttons: the right answer plus different wrong numbers
+      const choices = Math.min(3, max);
+      const options = [answer];
+      while (options.length < choices) {
+        const n = 1 + Math.floor(Math.random() * max);
+        if (!options.includes(n)) options.push(n);
+      }
+
+      const area = document.getElementById("buttons");
+      area.innerHTML = "";
+      shuffle(options).forEach(n => {
+        const btn = document.createElement("button");
+        btn.textContent = n;
+        btn.onclick = () => check(n);
+        area.appendChild(btn);
+      });
+    }
+
+    function check(n) {
+      if (n !== answer) {
+        playWrong();
+        document.getElementById("message").textContent = "Try again!";
+        return;
+      }
+
+      playCorrect();
+      correctInLevel++;
+      document.getElementById("buttons").innerHTML = "";
+
+      if (correctInLevel < 5) {
+        document.getElementById("message").textContent = "Well done!";
+        setTimeout(startRound, 1500);
+      } else if (level < levels.length - 1) {
+        level++;
+        correctInLevel = 0;
+        document.getElementById("message").textContent = "Level up!";
+        setTimeout(startRound, 2000);
+      } else {
+        document.getElementById("message").textContent = "You finished all levels!";
+        document.getElementById("question").textContent = "";
+        document.getElementById("pictures").textContent = "";
+        document.getElementById("stars").textContent = "⭐".repeat(5);
+        document.getElementById("again").style.display = "inline-block";
+      }
+    }
+
+    function restart() {
+      level = 0;
+      correctInLevel = 0;
+      document.getElementById("again").style.display = "none";
+      startRound();
+    }
+  </script>
+</body>
+</html>
